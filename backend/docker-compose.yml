@@ -1,0 +1,16 @@
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: citafacil_postgres_definitivo
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mi_password123
+      POSTGRES_DB: reservaeasy_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_definitivo:/var/lib/postgresql/data
+
+volumes:
+  pgdata_definitivo:
