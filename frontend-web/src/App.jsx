@@ -53,6 +53,30 @@ function App() {
       centro: 'Tienda centro ciudad'
     }
   ])
+  const [empleadoHorario, setEmpleadoHorario] = useState('')
+  const [diaHorario, setDiaHorario] = useState('')
+  const [entradaHorario, setEntradaHorario] = useState('')
+  const [salidaHorario, setSalidaHorario] = useState('')
+  const [horarios, setHorarios] = useState([
+    {
+      empleado: 'Borja',
+      dia: 'lunes',
+      entrada: '09:00',
+      salida: '18:00'
+    },
+    {
+      empleado: 'Anabel',
+      dia: 'martes',
+      entrada: '08:00',
+      salida: '15:00'
+    },
+    {
+      empleado: 'Rosana',
+      dia: 'jueves',
+      entrada: '09:30',
+      salida: '13:30'
+    }
+  ])
   function anadirServicio() {
     if (nombre === '' || precio === '' || duracion === '' || centro === '') {
       alert('Debe rellenar todos los campos')
@@ -100,6 +124,41 @@ function App() {
   }
   function eliminarEmpleado(indiceEliminar) {
     setEmpleados(empleados.filter((empleado, indice) => indice !== indiceEliminar))
+  }
+  function anadirHorario() {
+    if (empleadoHorario === '' || diaHorario === '' || entradaHorario === '' || salidaHorario === '') {
+      alert('No puede haber campos vacios')
+      return
+    }
+    if (salidaHorario <= entradaHorario) {
+      alert('La hora de entrada no puede ser despues de la de salida')
+      return
+
+    }
+    // con esto quierocomprobr que el empleado no coincida con otro horario
+for (const horario of horarios) {
+  if (horario.empleado === empleadoHorario && horario.dia === diaHorario) {
+    if (entradaHorario < horario.salida && salidaHorario > horario.entrada) {
+      alert('El empleado tiene horario en esas mismas horas')
+      return
+    }
+  }
+}
+    const nuevoHorario = {
+      empleado: empleadoHorario,
+      dia: diaHorario,
+      entrada: entradaHorario,
+      salida: salidaHorario
+
+    }
+    setHorarios([...horarios, nuevoHorario])
+    setEmpleadoHorario('')
+    setDiaHorario('')
+    setEntradaHorario('')
+    setSalidaHorario('')
+  }
+  function eliminarHorario(indiceEliminar) {
+    setHorarios(horarios.filter((horario, indice) => indice !== indiceEliminar))
   }
   return (
     <>
@@ -182,6 +241,58 @@ function App() {
             <input type="text" placeholder="Especialidad" value={especialidadEmpleado} onChange={(e) => setEspecialidadEmpleado(e.target.value)} />
             <input type="text" placeholder="Centro" value={centroEmpleado} onChange={(e) => setCentroEmpleado(e.target.value)} />
             <button onClick={anadirEmpleado}>Añadir</button>
+          </div>
+        )}
+        {pagina === 'Horarios' && (
+          <div>
+            <h2>Horarios</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Dia</th>
+                  <th>Hora entrada</th>
+                  <th>Hora salida</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {horarios.map((horario, indice) => (
+                  <tr key={indice}>
+                    <td>{horario.empleado}</td>
+                    <td>{horario.dia}</td>
+                    <td>{horario.entrada} </td>
+                    <td>{horario.salida}</td>
+                    <td><button onClick={() => eliminarHorario(indice)}>Eliminar</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <h3>Añadir horario</h3>
+            {/*quito funcion como en las otras pestañas para poner desplegable, dejo la misma que en las otras comentada por si no funciona la nueva opcion*/}
+            {/* <input type="text" placeholder="Nombre del empleado" value={empleadoHorario} onChange={(e) => setEmpleadoHorario(e.target.value)} />*/}
+            {/*<input type="text" placeholder="Día" value={diaHorario} onChange={(e) => setDiaHorario(e.target.value)}*/}
+            <select value={empleadoHorario} onChange={(e) => setEmpleadoHorario(e.target.value)}>
+              <option value="">Seleccionar empleado</option>
+              {empleados.map((empleado, indice) => (
+                <option key={indice} value={empleado.nombre}>
+                  {empleado.nombre} {empleado.apellidos}
+                </option>
+              ))}
+            </select>
+            <select value={diaHorario} onChange={(e) => setDiaHorario(e.target.value)}>
+              <option value="">Seleccionar día</option>
+              <option value="lunes">Lunes</option>
+              <option value="martes">Martes</option>
+              <option value="miercoles">Miércoles</option>
+              <option value="jueves">Jueves</option>
+              <option value="viernes">Viernes</option>
+              <option value="sabado">Sábado</option>
+              <option value="domingo">Domingo</option>
+            </select>
+            <input type="time" placeholder="Entrada" value={entradaHorario} onChange={(e) => setEntradaHorario(e.target.value)} />
+            <input type="time" placeholder="Salida" value={salidaHorario} onChange={(e) => setSalidaHorario(e.target.value)} />
+            <button onClick={anadirHorario}>Añadir</button>
           </div>
         )}
       </main>
