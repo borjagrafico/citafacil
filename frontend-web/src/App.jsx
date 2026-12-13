@@ -77,6 +77,32 @@ function App() {
       salida: '13:30'
     }
   ])
+  const [clienteCita, setClienteCita] = useState('')
+  const [servicioCita, setServicioCita] = useState('')
+  const [empleadoCita, setEmpleadoCita] = useState('')
+  const [fechaCita, setFechaCita] = useState('')
+  const [horaCita, setHoraCita] = useState('')
+  const [estadoCita, setEstadoCita] = useState('Pendiente')
+  const [citas, setCitas] = useState([
+    {
+      cliente: 'Pablo Perez',
+      servicio: 'Primera opción',
+      duracion: 20,
+      empleado: 'Borja',
+      fecha: '2026-12-14',
+      hora: '10:00',
+      estado: 'Confirmada'
+    },
+    {
+      cliente: 'Francisco Perez',
+      servicio: 'Segunda opción',
+      duracion: 45,
+      empleado: 'Anabel',
+      fecha: '2026-12-15',
+      hora: '14:00',
+      estado: 'Cancelada'
+    }
+  ])
   function anadirServicio() {
     if (nombre === '' || precio === '' || duracion === '' || centro === '') {
       alert('Debe rellenar todos los campos')
@@ -136,14 +162,14 @@ function App() {
 
     }
     // con esto quierocomprobr que el empleado no coincida con otro horario
-for (const horario of horarios) {
-  if (horario.empleado === empleadoHorario && horario.dia === diaHorario) {
-    if (entradaHorario < horario.salida && salidaHorario > horario.entrada) {
-      alert('El empleado tiene horario en esas mismas horas')
-      return
+    for (const horario of horarios) {
+      if (horario.empleado === empleadoHorario && horario.dia === diaHorario) {
+        if (entradaHorario < horario.salida && salidaHorario > horario.entrada) {
+          alert('El empleado tiene horario en esas mismas horas')
+          return
+        }
+      }
     }
-  }
-}
     const nuevoHorario = {
       empleado: empleadoHorario,
       dia: diaHorario,
@@ -159,6 +185,80 @@ for (const horario of horarios) {
   }
   function eliminarHorario(indiceEliminar) {
     setHorarios(horarios.filter((horario, indice) => indice !== indiceEliminar))
+  }
+  //esta funcion la añadoo para pasar las horas a minutos y poder validar luego las reservas de citas , por horas podría solapar sino citas de empleados
+  function convertirMinutos(hora) {
+    const partes = hora.split(':')
+    const horas = Number(partes[0])
+    const minutos = Number(partes[1])
+    return horas * 60 + minutos
+  }
+  function anadirCita() {
+    if (clienteCita === '' || servicioCita === '' || empleadoCita === '' || fechaCita === '' || horaCita === '' || estadoCita === '') {
+      alert('No puede haber campos vacios')
+      return
+    }
+    //aqui saco el día de la semana según la fecha
+    const dias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado']
+    const fecha = new Date(fechaCita + 'T00:00:00')
+    const dia = dias[fecha.getDay()]
+    //aqui se busca el servvicio para ver su duracion 
+    const servicioSeleccionado = servicios.find(servicio => servicio.nombre === servicioCita)
+    if (!servicioSeleccionado) {
+      alert('No se encuentra el servicio')
+      return
+    }
+    //aqui calculo cuando empieza y acaba cada cita
+    const inicioCita = convertirMinutos(horaCita)
+    const finCita = inicioCita + servicioSeleccionado.duracion
+    //aqui miro si es posible asignar la cita o no hay disponibilidad
+    let disponible = false
+    for (const horario of horarios) {
+      if (horario.empleado === empleadoCita && horario.dia === dia) {
+        if (inicioCita >= convertirMinutos(horario.entrada) &&
+          finCita <= convertirMinutos(horario.salida)) {
+          disponible = true
+        }
+      }
+    }
+    //aqui no damos cita si no está disponible 
+    if (!disponible) {
+      alert('No tiene cita en este horario, disculpe las molestias')
+      return
+    }
+    for (const cita of citas) {
+      if (cita.empleado === empleadoCita &&
+        cita.fecha === fechaCita &&
+        cita.estado !== 'Cancelada' &&
+        estadoCita !== 'Cancelada') {
+        const inicioOtraCita = convertirMinutos(cita.hora)
+        const finOtraCita = inicioOtraCita + cita.duracion
+        if (inicioCita < finOtraCita && finCita > inicioOtraCita) {
+          alert('El empleado ya tiene una cita en ese horario')
+          return
+        }
+      }
+    }
+
+    const nuevaCita = {
+      cliente: clienteCita,
+      servicio: servicioCita,
+      duracion: servicioSeleccionado.duracion,
+      empleado: empleadoCita,
+      fecha: fechaCita,
+      hora: horaCita,
+      estado: estadoCita
+    }
+    setCitas([...citas, nuevaCita])
+    setClienteCita('')
+    setServicioCita('')
+    setEmpleadoCita('')
+    setHoraCita('')
+    setFechaCita('')
+    setEstadoCita('Pendiente')
+  }
+  function eliminarCita(indiceEliminar) {
+    setCitas(citas.filter((cita, indice) => indice !== indiceEliminar))
   }
   return (
     <>
@@ -293,6 +393,63 @@ for (const horario of horarios) {
             <input type="time" placeholder="Entrada" value={entradaHorario} onChange={(e) => setEntradaHorario(e.target.value)} />
             <input type="time" placeholder="Salida" value={salidaHorario} onChange={(e) => setSalidaHorario(e.target.value)} />
             <button onClick={anadirHorario}>Añadir</button>
+          </div>
+        )}
+        {pagina === 'Agenda' && (
+          <div>
+            <h2>Agenda citas</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Servicio</th>
+                  <th>Empleado</th>
+                  <th>Fecha</th>
+                  <th>Hora</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {citas.map((citas, indice) => (
+                  <tr key={indice}>
+                    <td>{citas.cliente}</td>
+                    <td>{citas.servicio}</td>
+                    <td>{citas.empleado} </td>
+                    <td>{citas.fecha}</td>
+                    <td>{citas.hora}</td>
+                    <td>{citas.estado}</td>
+                    <td><button onClick={() => eliminarCita(indice)}>Eliminar</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <h3>Añadir cita</h3>
+            <input type="text" placeholder="Nombre del cliente" value={clienteCita} onChange={(e) => setClienteCita(e.target.value)} />
+            <select value={servicioCita} onChange={(e) => setServicioCita(e.target.value)}>
+              <option value="">Seleccionar servicio</option>
+              {servicios.map((servicio, indice) => (
+                <option key={indice} value={servicio.nombre}>
+                  {servicio.nombre}
+                </option>
+              ))}
+            </select>
+            <select value={empleadoCita} onChange={(e) => setEmpleadoCita(e.target.value)}>
+              <option value="">Seleccionar empleado</option>
+              {empleados.map((empleado, indice) => (
+                <option key={indice} value={empleado.nombre}>
+                  {empleado.nombre} {empleado.apellidos}
+                </option>
+              ))}
+            </select>
+            <input type="date" placeholder="Fecha" value={fechaCita} onChange={(e) => setFechaCita(e.target.value)} />
+            <input type="time" placeholder="Hora" value={horaCita} onChange={(e) => setHoraCita(e.target.value)} />
+            <select value={estadoCita} onChange={(e) => setEstadoCita(e.target.value)}>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Confirmada">Confirmada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+            <button onClick={anadirCita}>Añadir</button>
           </div>
         )}
       </main>
