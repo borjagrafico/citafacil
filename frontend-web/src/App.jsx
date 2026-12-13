@@ -3,7 +3,7 @@ import './App.css'
 
 function App() {
   const [pagina, setPagina] = useState('Inicio')
-  const [usuario, setUsuario] = useState('')
+  const [usuario, setUsuario] = useState('')  
   const [contrasena, setContrasena] = useState('')
   const [acceso, setAcceso] = useState(false)
   const [nombre, setNombre] = useState('')
@@ -278,7 +278,7 @@ function App() {
   }
   if (!acceso) {
     return (
-      <div>
+      <div className="acceso">
         <h1>CitaFácil</h1>
         <h2>Iniciar sesión</h2>
         <input type="text" placeholder="Usuario" value={usuario} onChange={(e) => setUsuario(e.target.value)} />
