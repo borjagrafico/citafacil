@@ -3,6 +3,9 @@ import './App.css'
 
 function App() {
   const [pagina, setPagina] = useState('Inicio')
+  const [usuario, setUsuario] = useState('')
+  const [contrasena, setContrasena] = useState('')
+  const [acceso, setAcceso] = useState(false)
   const [nombre, setNombre] = useState('')
   const [precio, setPrecio] = useState('')
   const [duracion, setDuracion] = useState('')
@@ -260,6 +263,36 @@ function App() {
   function eliminarCita(indiceEliminar) {
     setCitas(citas.filter((cita, indice) => indice !== indiceEliminar))
   }
+  function iniciarSesion() {
+    if (usuario === '' || contrasena === '') {
+      alert('No puede haber campos vacios')
+      return
+    }
+    if (usuario === 'admin' && contrasena === '1234') {
+      setAcceso(true)
+    }
+    else {
+      alert('Usuario o contraseña incorrecto')
+      return
+    }
+  }
+  if (!acceso) {
+    return (
+      <div>
+        <h1>CitaFácil</h1>
+        <h2>Iniciar sesión</h2>
+        <input type="text" placeholder="Usuario" value={usuario} onChange={(e) => setUsuario(e.target.value)} />
+        <input type="password" placeholder="Contraseña" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+        <button onClick={iniciarSesion}>Acceder</button>
+      </div>
+    )
+  }
+  function cerrarSesion() {
+    setAcceso(false)
+    setUsuario('')
+    setContrasena('')
+    setPagina('Inicio')
+  }
   return (
     <>
       <header>
@@ -272,6 +305,7 @@ function App() {
         <button onClick={() => setPagina('Servicios')}>Servicios</button>
         <button onClick={() => setPagina('Empleados')}>Empleados</button>
         <button onClick={() => setPagina('Horarios')}>Horarios</button>
+        <button onClick={cerrarSesion}>Cerrar sesión</button>
       </nav>
       <main>
         {pagina === 'Inicio' && (
